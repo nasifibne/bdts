@@ -1,8 +1,6 @@
 import { useRef, useState } from 'react';
 import { ATTENDEE_TYPES, PASS_OPTIONS, SESSIONS, FORM_ENDPOINT, REG_MAIL } from '../data.js';
 
-const endpoint = () => (typeof window !== 'undefined' && window.BDTS_FORM_ENDPOINT) || FORM_ENDPOINT;
-
 function check(el) {
   const v = el.type === 'checkbox' ? el.checked : el.value.trim();
   if (!v) {
@@ -59,22 +57,32 @@ export default function RegisterForm({ pass, onPassChange }) {
       o[k] = o[k] ? `${o[k]}, ${v}` : v;
     });
 
-    const url = endpoint();
-    if (url) {
+    if (FORM_ENDPOINT) {
       setSending(true);
-      fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o) })
-        .then(r => {
-          if (!r.ok) throw new Error(String(r.status));
-          finish('We have received your details and will email you shortly.');
+      const fd = new FormData(f);
+      const payload = { ...o, interest: fd.getAll('interest'), terms: !!o.terms, news: !!o.news };
+      // text/plain keeps this a "simple" request, which Google Apps Script accepts without CORS preflight.
+      fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+        .then(r => r.json())
+        .then(res => {
+          if (!res.ok) throw Object.assign(new Error(res.error || 'Something went wrong.'), { field: res.field });
+          finish(`We have received your details and emailed you a confirmation. Your reference is ${res.ref}.`);
         })
-        .catch(() => {
+        .catch(e => {
           setSending(false);
-          setMsg(`Sorry, we could not send your registration. Please check your connection and try again, or email ${REG_MAIL}.`);
+          if (e.field && f.elements[e.field]) {
+            setErrors({ [e.field]: e.message });
+            setMsg('Please fix the highlighted field and try again.');
+            f.elements[e.field].focus?.();
+          } else {
+            setMsg(`Sorry, we could not send your registration. Please check your connection and try again, or email ${REG_MAIL}.`);
+          }
         });
       return;
     }
 
     const body = Object.keys(o)
+      .filter(k => k !== 'website')
       .map(k => `${k}: ${o[k]}`)
       .join('\n');
     const subject = `BDTS 2027 registration — ${o.first || ''} ${o.last || ''}`;
@@ -139,6 +147,7 @@ export default function RegisterForm({ pass, onPassChange }) {
             {err('terms')}
           </label>
           <label className="check full"><input type="checkbox" name="news" /> Send me summit news and updates.</label>
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hp" />
           <div className="full">
             <button className="btn" type="submit" disabled={sending}>{sending ? 'Sending…' : 'Submit registration'}</button>
           </div>

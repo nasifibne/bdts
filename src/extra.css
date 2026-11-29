@@ -20,3 +20,6 @@
 /* the lightbox owns its open state now */
 #lb:not([open]){display:none}
 .passes .pass{transition:background .35s,color .35s,outline-color .2s}
+
+/* ---- registration form ---- */
+.hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0}

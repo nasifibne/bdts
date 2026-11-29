@@ -1,0 +1,53 @@
+# Builds the site on every push to main and commits the finished files
+# (the contents of dist/) to the `deploy` branch. The web server for
+# bdtourismsummit.com pulls the `deploy` branch straight into public_html.
+#
+# History is kept (no force-push), so a plain `git pull` on the server always works.
+
+name: Update deploy branch
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-branch
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Check out the deploy branch
+        uses: actions/checkout@v4
+        with:
+          ref: deploy
+          path: site
+
+      - name: Commit the new build
+        run: |
+          rsync -a --delete --exclude .git dist/ site/
+          cd site
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to the built site."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Build from main ${GITHUB_SHA::7}"
+          git push origin deploy

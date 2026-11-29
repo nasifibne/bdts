@@ -7,9 +7,10 @@ export const img = name => new URL(`${import.meta.env.BASE_URL}img/${name}`, doc
 
 export const EVENT_START = '2027-01-18T09:00:00+06:00';
 export const REG_MAIL = 'bdtourismsummit@gmail.com';
-// Set this to a Google Apps Script / Formspree / backend URL to receive
-// registrations as JSON. Left empty, the form falls back to opening an email.
-export const FORM_ENDPOINT = '';
+// Google Apps Script web-app URL (https://script.google.com/macros/s/.../exec) that saves
+// registrations to the Google Sheet. Set VITE_FORM_ENDPOINT in .env.production (see GOOGLE-SHEET.md).
+// Left empty, the form falls back to opening the visitor's email app.
+export const FORM_ENDPOINT = import.meta.env.VITE_FORM_ENDPOINT || '';
 
 export const NAV = [
   { label: 'About', hash: 'about' },

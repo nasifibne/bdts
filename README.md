@@ -37,9 +37,22 @@ Every effect respects `prefers-reduced-motion`.
 
 ## Registration backend
 
-Set `FORM_ENDPOINT` in `src/data.js` (e.g. a Google Apps Script web-app URL or Formspree endpoint).
-The form POSTs the fields as JSON. Left empty, it opens the visitor’s email app addressed to
-bdtourismsummit@gmail.com, as before.
+Registrations go to a Google Sheet through a small Google Apps Script (`google-apps-script/Code.gs`).
+Setup steps: **[GOOGLE-SHEET.md](GOOGLE-SHEET.md)**. Put the script URL in `VITE_FORM_ENDPOINT` in `.env.production`.
+Left empty, the form opens the visitor’s email app addressed to bdtourismsummit@gmail.com, as before.
+
+## Deploying to bdtourismsummit.com
+
+Every push to `main` runs `.github/workflows/deploy-branch.yml`, which builds the site and commits the
+finished files to the **`deploy`** branch. On the web server, pull the `deploy` branch into the site's
+web folder (e.g. `public_html`):
+
+```bash
+git clone -b deploy https://github.com/nasifibne/bdts.git public_html   # first time
+cd public_html && git pull                                               # each update
+```
+
+Never edit files on the server or on the `deploy` branch directly; change `main` and let the workflow rebuild.
 
 ## Deploying to GitHub Pages
 
