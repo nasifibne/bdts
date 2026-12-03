@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ATTENDEE_TYPES, PASS_OPTIONS, SESSIONS, FORM_ENDPOINT, REG_MAIL } from '../data.js';
+import { ATTENDEE_TYPES, EXTRA_PASS_OPTIONS, SESSIONS, FORM_ENDPOINT, REG_MAIL } from '../data.js';
 
 function check(el) {
   const v = el.type === 'checkbox' ? el.checked : el.value.trim();
@@ -12,7 +12,7 @@ function check(el) {
   return null;
 }
 
-export default function RegisterForm({ pass, onPassChange }) {
+export default function RegisterForm({ pass, onPassChange, passNames = [] }) {
   const form = useRef(null);
   const [errors, setErrors] = useState({});
   const [msg, setMsg] = useState('');
@@ -128,7 +128,7 @@ export default function RegisterForm({ pass, onPassChange }) {
             Pass type *
             <select name="pass" required value={pass} onChange={e => onPassChange(e.target.value)} className={cls('pass')}>
               <option value="">Select…</option>
-              {PASS_OPTIONS.map(t => <option key={t}>{t}</option>)}
+              {[...passNames, ...EXTRA_PASS_OPTIONS].map(t => <option key={t}>{t}</option>)}
             </select>
             {err('pass')}
           </label>

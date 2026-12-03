@@ -13,9 +13,8 @@ import {
   DELIVERABLES,
   MOSAIC,
   REEL,
-  PARTNERS,
-  PASSES
 } from '../data.js';
+import { useSiteContent, groupSponsors, initials } from '../content.js';
 
 // WebGL background: loaded on its own so the rest of the page doesn't wait for it.
 const Threads = lazy(() => import('../components/reactbits/Threads.jsx'));
@@ -388,7 +387,7 @@ function Highlights({ onPhoto }) {
   );
 }
 
-function Speakers() {
+function Speakers({ speakers }) {
   return (
     <section id="speakers">
       <div className="wrap">
@@ -396,9 +395,24 @@ function Speakers() {
         <h2>
           Meet BDTS 2027 <em>Top Speakers</em>
         </h2>
-        <div className="notice">
-          <b>Speakers to be announced</b>Our keynote and panel speakers will be revealed here soon.
-        </div>
+        {speakers.length ? (
+          <div className="speakers">
+            {speakers.map(s => (
+              <div className="sp" key={s.name}>
+                <div className="ph">
+                  {s.photo ? <img src={s.photo} alt={`Portrait of ${s.name}`} loading="lazy" /> : <i>{initials(s.name)}</i>}
+                </div>
+                <b>{s.name}</b>
+                {(s.role || s.org) && <small>{[s.role, s.org].filter(Boolean).join(', ')}</small>}
+                {s.topic && <small className="topic">{s.topic}</small>}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="notice">
+            <b>Speakers to be announced</b>Our keynote and panel speakers will be revealed here soon.
+          </div>
+        )}
         <p style={{ marginTop: 34 }}>
           <a className="btn" href="#register">Get your Pass</a>
         </p>
@@ -407,21 +421,30 @@ function Speakers() {
   );
 }
 
-function Partners() {
+function Partners({ sponsors }) {
   return (
     <section className="mist partners" id="partners">
       <div className="wrap">
         <div className="eyebrow">Partners &amp; Patrons</div>
         <h2>Partners</h2>
-        {PARTNERS.map(g => (
-          <div key={g.role}>
-            <h3>{g.role}</h3>
+        {groupSponsors(sponsors).map(g => (
+          <div key={g.category}>
+            <h3>{g.category}</h3>
             <div className="logos">
-              {g.logos.map(([f, alt]) => (
-                <div className="lt" key={f}>
-                  <img src={img(f)} alt={alt} loading="lazy" />
-                </div>
-              ))}
+              {g.items.map(s => {
+                const inner = s.logo ? <img src={s.logo} alt={`${s.name} logo`} loading="lazy" /> : <span className="lname">{s.name}</span>;
+                return (
+                  <div className="lt" key={s.name}>
+                    {s.url ? (
+                      <a href={s.url} target="_blank" rel="noopener noreferrer" title={s.name}>
+                        {inner}
+                      </a>
+                    ) : (
+                      inner
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         ))}
@@ -434,7 +457,7 @@ function Partners() {
   );
 }
 
-function Passes() {
+function Passes({ passes }) {
   const [pass, setPass] = useState('');
   const pick = name => {
     setPass(name);
@@ -446,8 +469,8 @@ function Passes() {
         <div className="eyebrow">Delegate Passes</div>
         <h2>Choose your Pass</h2>
         <p className="lead">Select a pass and it will be carried straight into the registration form below.</p>
-        <div className="passes no-rv">
-          {PASSES.map(p => (
+        <div className="passes no-rv" style={{ '--n': Math.min(passes.length, 4) }}>
+          {passes.map(p => (
             <button
               type="button"
               key={p.name}
@@ -472,7 +495,7 @@ function Passes() {
             <h2>Register for BDTS 2027</h2>
             <span className={`sel-chip${pass ? ' has' : ''}`}>{pass ? `Selected: ${pass}` : 'No pass selected yet'}</span>
           </div>
-          <RegisterForm pass={pass} onPassChange={setPass} />
+          <RegisterForm pass={pass} onPassChange={setPass} passNames={passes.map(p => p.name)} />
         </div>
       </div>
     </section>
@@ -482,6 +505,7 @@ function Passes() {
 export default function Home() {
   const [photo, setPhoto] = useState(null);
   const onPhoto = (src, alt) => setPhoto({ src, alt });
+  const content = useSiteContent();
   return (
     <Layout page="index.html">
       <Hero />
@@ -493,9 +517,9 @@ export default function Home() {
       <Papers />
       <Agenda />
       <Highlights onPhoto={onPhoto} />
-      <Speakers />
-      <Partners />
-      <Passes />
+      <Speakers speakers={content.speakers} />
+      <Partners sponsors={content.sponsors} />
+      <Passes passes={content.passes} />
       <Lightbox photo={photo} onClose={() => setPhoto(null)} />
     </Layout>
   );

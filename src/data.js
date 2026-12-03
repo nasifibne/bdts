@@ -115,7 +115,8 @@ export const ATTENDEE_TYPES = [
   'Other'
 ];
 
-export const PASS_OPTIONS = ['Visitor Pass', 'Congress Pass', 'VIP Pass', 'Exhibitor', 'Speaker / Sponsor enquiry'];
+// Offered on the registration form after the passes from the sheet. Keep in sync with Code.gs.
+export const EXTRA_PASS_OPTIONS = ['Exhibitor', 'Speaker / Sponsor enquiry'];
 
 export const DELEGATES = [
   ['Government Ministries and Agencies', 'Policymakers shaping national tourism strategy.'],

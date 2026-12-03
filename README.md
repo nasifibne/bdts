@@ -15,7 +15,8 @@ npm run preview  # serve the built site
 
 | What | File |
 | --- | --- |
-| Sessions, stats, partners, passes, photos, FAQ, contacts | `src/data.js` |
+| **Ticket prices, speakers, sponsors** | **The Google Sheet** (Passes, Speakers, Sponsors tabs), see [EDITING-CONTENT.md](EDITING-CONTENT.md) |
+| Sessions, stats, photos, FAQ, contacts (and fallback passes and partners) | `src/data.js` |
 | Home page sections | `src/pages/Home.jsx` |
 | Delegates / Objectives / FAQ / 404 pages | `src/pages/*.jsx` |
 | Header, footer, scroll reveal | `src/components/Layout.jsx` |

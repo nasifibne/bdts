@@ -37,6 +37,10 @@ because confirmation emails are sent from that account).
 
 Without `VITE_FORM_ENDPOINT` the form falls back to opening the visitor's email app, as before.
 
+## Editing passes, speakers and sponsors
+
+These are edited in the Passes, Speakers and Sponsors tabs of the same sheet. See **[EDITING-CONTENT.md](EDITING-CONTENT.md)**.
+
 ## Changing the script later
 
 After editing the script, publish the change **without changing the URL**:
@@ -49,7 +53,7 @@ Things you might want to change at the top of the script:
 | --- | --- |
 | `ADMIN_EMAIL` | Who gets notified of each registration. Set to `''` to turn off. |
 | `SEND_CONFIRMATION` | `false` stops the confirmation email to delegates. |
-| `PASSES`, `ATTENDEE_TYPES`, `INTERESTS` | Allowed options. Must match `src/data.js` if you change the form. |
+| `EXTRA_PASS_OPTIONS`, `ATTENDEE_TYPES`, `INTERESTS` | Form options besides the passes. Must match `src/data.js` if you change the form. |
 
 ## Good to know
 
